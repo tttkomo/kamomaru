@@ -285,6 +285,17 @@
   .foot-brand{display:flex; align-items:center; gap:10px; margin-top:36px}
   .foot-brand .brand-name{font-size:20px}
   .foot-meta{color:var(--ink-3); font-size:14px; margin-top:8px}
+  .foot-social{margin-top:24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .insta-link{
+    display:inline-flex; align-items:center; gap:9px; text-decoration:none;
+    font-weight:800; font-size:15px; color:var(--ink);
+    background:var(--surface); border:1.5px solid var(--line-strong);
+    padding:10px 18px; border-radius:999px; min-height:44px;
+  }
+  .insta-link:hover{border-color:var(--green); color:var(--green-deep)}
+  .insta-link svg{flex:none}
+  .insta-handle{color:var(--green-deep); font-weight:900}
+  .foot-social-note{color:var(--ink-3); font-size:14px; font-weight:700}
   /* Responsive */
   @media (max-width: 960px){
     .farm-grid{grid-template-columns:repeat(2,1fr)}
@@ -553,6 +564,13 @@
         <p>掲載情報は公開情報をもとに作成しています。住所・電話番号・営業時間・販売状況などの最新情報は、各農園へ直接ご確認ください。</p>
         <p>掲載内容の修正・削除のご連絡はこちらまで：<a href="mailto:komori-minokamo@muse.ai">komori-minokamo@muse.ai</a></p>
       </div>
+    </div>
+    <div class="foot-social">
+      <a class="insta-link" href="https://www.instagram.com/kamomaru_mino/" target="_blank" rel="noopener noreferrer" aria-label="かもまるのInstagram @kamomaru_mino（新しいタブで開きます）">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram&nbsp;<span class="insta-handle">@kamomaru_mino</span></span>
+      </a>
+      <span class="foot-social-note">美濃加茂と周辺の情報を発信しています</span>
     </div>
     <div class="foot-brand">
       <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--gold-soft)"/><path d="M24 13c1.5-2.8 4.5-4.2 7.5-3.8-.3 3-2 5.4-4.8 6.4" fill="var(--green)"/><path d="M24 15c6.8 0 12 5.6 12 12.3C36 34.8 30.6 39 24 39s-12-4.2-12-11.7C12 20.6 17.2 15 24 15z" fill="var(--gold-bright)"/></svg>
