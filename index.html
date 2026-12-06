@@ -641,12 +641,32 @@
   var groupedVarieties = {nashi:[], kaki:[], momo:[]};
   allVarieties.forEach(function(v){ groupedVarieties[cropOf(v)].push(v); });
   ['nashi','kaki','momo'].forEach(function(k){ groupedVarieties[k].sort(byYomi); });
-  var varietyGroupLabels = {nashi:'梨の品種', kaki:'柿の品種', momo:'桃の品種'};
-  varietyChipsEl.innerHTML = ['nashi','kaki','momo'].filter(function(k){ return groupedVarieties[k].length; }).map(function(k){
+  /* 梨のチップは月別グループで表示する。品種→旬の月の対応表（旬が月を跨ぐ品種は複数の月に含める）。
+     対応表にない梨品種は「その他の梨」グループに自動で入る。 */
+  var nashiMonths = {
+    '愛甘水':[7,8],'明水':[7,8],'あけみず':[7,8],'甘ひびき':[7,8],'喜水':[7,8],'香麗':[7,8],'長寿':[7,8],'はつまる':[7,8],
+    '幸水':[8],'さとみちゃん':[8],'新水':[8],'はつみちゃん':[8],
+    '秋麗':[8,9],'清玉':[8,9],'二十世紀':[8,9],
+    'あきづき':[9],'秋のほほえみ':[9],'あまあき':[9],'かおり':[9],'シャキシャキ甘梨':[9],'豊水':[9],'まさにしき':[9],
+    '甘太':[9,10],'南水':[9,10],'新高':[9,10],'りんか':[9,10],
+    '王秋':[10,11],'キラキラ梨':[10,11],'にっこり':[10,11],
+    '新興':[10],'とよ梨':[10],
+    '愛宕':[12]
+  };
+  var chipGroups = [];
+  [7,8,9,10,11,12].forEach(function(m){
+    var items = groupedVarieties.nashi.filter(function(v){ return (nashiMonths[v] || []).indexOf(m) !== -1; });
+    if(items.length) chipGroups.push({label: m + '月の梨', items: items});
+  });
+  var otherNashi = groupedVarieties.nashi.filter(function(v){ return !nashiMonths[v]; });
+  if(otherNashi.length) chipGroups.push({label:'その他の梨', items: otherNashi});
+  if(groupedVarieties.kaki.length) chipGroups.push({label:'柿の品種', items: groupedVarieties.kaki});
+  if(groupedVarieties.momo.length) chipGroups.push({label:'桃の品種', items: groupedVarieties.momo});
+  varietyChipsEl.innerHTML = chipGroups.map(function(g){
     return '<div class="variety-group">' +
-      '<span class="variety-group-label">' + varietyGroupLabels[k] + '</span>' +
-      '<div class="chips" role="group" aria-label="' + varietyGroupLabels[k] + '">' +
-      groupedVarieties[k].map(function(v){
+      '<span class="variety-group-label">' + g.label + '</span>' +
+      '<div class="chips" role="group" aria-label="' + g.label + '">' +
+      g.items.map(function(v){
         return '<button class="chip small vchip" type="button" data-variety="' + v + '" aria-pressed="false">' + v + '</button>';
       }).join('') +
       '</div></div>';
