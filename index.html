@@ -184,7 +184,8 @@
   .variety-groups{display:flex; flex-direction:column; gap:14px; width:100%; min-width:0}
   .variety-group{display:flex; flex-direction:column; gap:7px; min-width:0}
   .variety-group-label{font-weight:900; font-size:13.5px; color:var(--green-deep); letter-spacing:.02em}
-  .variety-group .chips{display:flex; gap:8px; flex-wrap:wrap; min-width:0}
+  .variety-group .chips{display:flex; gap:8px; flex-wrap:nowrap; min-width:0; max-width:100%; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:thin; -webkit-overflow-scrolling:touch}
+  .variety-group .chip.small{flex:0 0 auto; max-width:none; white-space:nowrap}
   .variety-note{display:none; margin:10px 2px 0; color:var(--gold-ink); background:var(--gold-soft); border-radius:10px; padding:9px 14px; font-size:14.5px; font-weight:700}
   .geo-note{display:none; margin:10px 2px 0; color:var(--ink-3); font-size:14px; font-weight:700}
   .tag.muted{background:var(--surface-2); color:var(--ink-3); border:1px dashed var(--line-strong)}
@@ -621,8 +622,25 @@
       if(allVarieties.indexOf(v) === -1) allVarieties.push(v);
     });
   });
+  var varietyYomi = {
+    '愛甘水':'あいかんすい','あきづき':'あきづき','秋のほほえみ':'あきのほほえみ','あけみず':'あけみず','愛宕':'あたご',
+    'あまあき':'あまあき','甘ひびき':'あまひびき','王秋':'おうしゅう','かおり':'かおり','甘太':'かんた',
+    '喜水':'きすい','キラキラ梨':'きらきらなし','幸水':'こうすい','香麗':'こうれい','さとみちゃん':'さとみちゃん',
+    'シャキシャキ甘梨':'しゃきしゃきあまなし','秋麗':'しゅうれい','新興':'しんこう','新水':'しんすい','清玉':'せいぎょく',
+    '長寿':'ちょうじゅ','とよ梨':'とよなし','南水':'なんすい','新高':'にいたか','二十世紀':'にじゅっせいき',
+    'にっこり':'にっこり','はつまる':'はつまる','はつみちゃん':'はつみちゃん','豊水':'ほうすい','まさにしき':'まさにしき',
+    '明水':'めいすい','りんか':'りんか',
+    '太秋柿':'たいしゅうがき','蜂屋柿':'はちやがき','富士柿':'ふじがき','富有柿':'ふゆうがき','マンガン柿':'まんがんがき','万願柿':'まんがんがき',
+    '日川白鳳':'ひかわはくほう'
+  };
+  function yomiOf(v){ return varietyYomi[v] || v; }
+  function byYomi(a, b){
+    var c = yomiOf(a).localeCompare(yomiOf(b), 'ja');
+    return c !== 0 ? c : a.localeCompare(b, 'ja');
+  }
   var groupedVarieties = {nashi:[], kaki:[], momo:[]};
   allVarieties.forEach(function(v){ groupedVarieties[cropOf(v)].push(v); });
+  ['nashi','kaki','momo'].forEach(function(k){ groupedVarieties[k].sort(byYomi); });
   var varietyGroupLabels = {nashi:'梨の品種', kaki:'柿の品種', momo:'桃の品種'};
   varietyChipsEl.innerHTML = ['nashi','kaki','momo'].filter(function(k){ return groupedVarieties[k].length; }).map(function(k){
     return '<div class="variety-group">' +
@@ -692,6 +710,7 @@
       if(f.varieties.length){
         var groups = {nashi:[], kaki:[], momo:[]};
         f.varieties.forEach(function(v){ groups[cropOf(v)].push(v); });
+        ['nashi','kaki','momo'].forEach(function(k){ groups[k].sort(byYomi); });
         cropsHtml = '<div class="farm-crops">' + ['nashi','kaki','momo'].filter(function(k){ return groups[k].length; }).map(function(k){
           return '<div class="crop-group"><div class="crop-head">' + cropHeads[k] + '</div>' +
             '<div class="farm-tags crop-tags">' + groups[k].map(function(v){ return '<span class="tag variety">' + esc(v) + '</span>'; }).join('') + '</div></div>';
