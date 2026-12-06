@@ -176,11 +176,15 @@
   @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{background:var(--green-soft); color:var(--green-deep)} }
   .count-line{margin:18px 2px 0; color:var(--ink-2); font-size:15px; font-weight:700}
   .count-line b{color:var(--green-deep); font-size:17px}
-  .tools-row2{flex-basis:100%; min-width:0; display:flex; gap:10px 12px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--line); padding-top:14px}
+  .tools-row2{flex-basis:100%; min-width:0; display:flex; flex-direction:column; gap:12px; align-items:stretch; border-top:1px solid var(--line); padding-top:14px}
   .tools-row2 .row-label{font-weight:900; font-size:14.5px; color:var(--ink-2)}
   .chip.small{padding:8px 14px; min-height:40px; font-size:14px}
-  .tools-row2 .chips{flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:thin}
-  .tools-row2 .chip.small{flex:none}
+  .tools-row2 .chips{flex-wrap:wrap; overflow:visible; padding:2px 0 0}
+  .tools-row2 .chip.small{flex:0 1 auto; max-width:100%}
+  .variety-groups{display:flex; flex-direction:column; gap:14px; width:100%; min-width:0}
+  .variety-group{display:flex; flex-direction:column; gap:7px; min-width:0}
+  .variety-group-label{font-weight:900; font-size:13.5px; color:var(--green-deep); letter-spacing:.02em}
+  .variety-group .chips{display:flex; gap:8px; flex-wrap:wrap; min-width:0}
   .variety-note{display:none; margin:10px 2px 0; color:var(--gold-ink); background:var(--gold-soft); border-radius:10px; padding:9px 14px; font-size:14.5px; font-weight:700}
   .geo-note{display:none; margin:10px 2px 0; color:var(--ink-3); font-size:14px; font-weight:700}
   .tag.muted{background:var(--surface-2); color:var(--ink-3); border:1px dashed var(--line-strong)}
@@ -402,7 +406,7 @@
     <div class="tools">
       <div class="searchbox">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input type="search" id="farmSearch" placeholder="農園名でさがす（例：昭和、しかの）" aria-label="農園名でさがす" />
+        <input type="search" id="farmSearch" placeholder="農園名・品種でさがす（例：昭和、幸水）" aria-label="農園名・品種でさがす" />
       </div>
       <div class="chips" role="group" aria-label="絞り込み">
         <button class="chip" type="button" data-filter="web" aria-pressed="false">ホームページあり</button>
@@ -411,7 +415,7 @@
       <button class="chip" type="button" id="geoBtn" aria-pressed="false">現在地から近い順</button>
       <div class="tools-row2">
         <span class="row-label">品種で絞り込む</span>
-        <div class="chips" id="varietyChips" role="group" aria-label="品種で絞り込む"></div>
+        <div class="variety-groups" id="varietyChips"></div>
       </div>
     </div>
     <p class="count-line" id="farmCount" aria-live="polite"></p>
@@ -617,8 +621,17 @@
       if(allVarieties.indexOf(v) === -1) allVarieties.push(v);
     });
   });
-  varietyChipsEl.innerHTML = allVarieties.map(function(v){
-    return '<button class="chip small vchip" type="button" data-variety="' + v + '" aria-pressed="false">' + v + '</button>';
+  var groupedVarieties = {nashi:[], kaki:[], momo:[]};
+  allVarieties.forEach(function(v){ groupedVarieties[cropOf(v)].push(v); });
+  var varietyGroupLabels = {nashi:'梨の品種', kaki:'柿の品種', momo:'桃の品種'};
+  varietyChipsEl.innerHTML = ['nashi','kaki','momo'].filter(function(k){ return groupedVarieties[k].length; }).map(function(k){
+    return '<div class="variety-group">' +
+      '<span class="variety-group-label">' + varietyGroupLabels[k] + '</span>' +
+      '<div class="chips" role="group" aria-label="' + varietyGroupLabels[k] + '">' +
+      groupedVarieties[k].map(function(v){
+        return '<button class="chip small vchip" type="button" data-variety="' + v + '" aria-pressed="false">' + v + '</button>';
+      }).join('') +
+      '</div></div>';
   }).join('');
 
   var pinSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4-3.5-8-6.6-8-11a8 8 0 0 1 16 0c0 4.4-4 7.5-8 11z"/><circle cx="12" cy="10" r="3"/></svg>';
@@ -651,7 +664,7 @@
   function render(){
     var q = (searchEl.value || '').trim();
     var list = farms.filter(function(f){
-      if(q && f.name.indexOf(q) === -1) return false;
+      if(q && f.name.indexOf(q) === -1 && !f.varieties.some(function(v){ return v.indexOf(q) !== -1; })) return false;
       if(activeFilters.web && !f.web) return false;
       if(activeFilters.tel && !f.tel) return false;
       if(activeVariety && f.varieties.indexOf(activeVariety) === -1) return false;
